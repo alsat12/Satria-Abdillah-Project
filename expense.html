@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h1>💸 Expense Tracker</h1>
+
+<form method="POST">
+    <input name="item" placeholder="Kategori (makan, transport)">
+    <input name="amount" placeholder="Jumlah">
+    <button>Tambah</button>
+</form>
+
+<canvas id="chart"></canvas>
+
+<script>
+const ctx = document.getElementById('chart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ labels | tojson }},
+        datasets: [{
+            label: 'Pengeluaran',
+            data: {{ values | tojson }},
+            backgroundColor: '#4facfe'
+        }]
+    }
+});
+</script>
+
+<br>
+<a href="/">Kembali</a>
+
+</body>
+</html>

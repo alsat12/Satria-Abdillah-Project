@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Finance Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #0f172a;
+            color: white;
+        }
+
+        .topbar {
+            background: #111827;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .topbar a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        h1 {
+            text-align: center;
+            color: #60a5fa;
+            margin-top: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            background: #3b82f6;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        canvas {
+            margin-top: 10px;
+        }
+
+        .response {
+            margin-top: 10px;
+            color: #22c55e;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div>👤 {{ user }}</div>
+    <div><a href="/logout">Logout</a></div>
+</div>
+
+<h1>💰 AI Finance Dashboard</h1>
+
+<<!-- 🎯 SAVINGS GOAL -->
+<div class="card">
+    <h3>🎯 Savings Goal Planner</h3>
+
+    <form action="/savings" method="POST">
+        <input name="goal" placeholder="Tujuan (contoh: HP baru)" required>
+        <input name="target" placeholder="Target uang (contoh: 5000000)" required>
+        <input name="months" placeholder="Waktu (bulan)" required>
+        <button type="submit">Hitung</button>
+    </form>
+
+    {% if savings_goals %}
+        <hr>
+        <h4>📌 Hasil Target:</h4>
+
+        {% for s in savings_goals %}
+            <p>🎯 {{ s.goal }}</p>
+            <p>💰 Target: Rp {{ s.target }}</p>
+            <p>⏳ {{ s.months }} bulan</p>
+            <p>📆 Per bulan: Rp {{ s.per_month }}</p>
+            <hr>
+        {% endfor %}
+    {% endif %}
+</div>>
+
+    <!-- 💰 BUDGET -->
+    <div class="card">
+        <h3>📊 Budget Planner</h3>
+
+        <form action="/budget" method="POST">
+            <input name="income" placeholder="Income (contoh: 5000000)">
+            <button>Hitung</button>
+        </form>
+
+        {% if income %}
+            <hr>
+            <p>💰 Income: {{ income }}</p>
+            <p>🏠 Kebutuhan (50%): {{ kebutuhan }}</p>
+            <p>🎯 Keinginan (30%): {{ keinginan }}</p>
+            <p>💎 Tabungan (20%): {{ tabungan }}</p>
+
+            <h4>{{ status }}</h4>
+            <p>💰 Sisa Uang: {{ sisa }}</p>
+        {% endif %}
+    </div>
+
+    <!-- 💸 EXPENSE + PIE CHART -->
+    <div class="card">
+        <h3>💸 Expense Tracker</h3>
+
+        <form action="/expense" method="POST">
+            <input name="item" placeholder="Kategori (makan, transport)">
+            <input name="amount" placeholder="Jumlah">
+            <button>Tambah</button>
+        </form>
+
+        {% if expenses %}
+            <hr>
+
+            <h4>📋 Daftar Pengeluaran:</h4>
+
+            {% for e in expenses %}
+                <p>• {{ e.item }} : Rp {{ e.amount }}</p>
+            {% endfor %}
+
+            <hr>
+            <p>💰 Total: Rp {{ total_expense }}</p>
+
+            <!-- PIE CHART -->
+            <canvas id="expenseChart"></canvas>
+
+            <script>
+                const ctx = document.getElementById('expenseChart');
+
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: {{ labels | tojson }},
+                        datasets: [{
+                            label: 'Expense',
+                            data: {{ values | tojson }},
+                            backgroundColor: [
+                                '#60a5fa',
+                                '#34d399',
+                                '#f87171',
+                                '#fbbf24',
+                                '#a78bfa'
+                            ]
+                        }]
+                    }
+                });
+            </script>
+
+        {% endif %}
+    </div>
+
+    <!-- 🤖 CHATBOT -->
+    <div class="card">
+        <h3>🤖 AI Chatbot</h3>
+
+        <form action="/chatbot" method="POST">
+            <input name="message" placeholder="Tanya: hemat, investasi, utang, budget">
+            <button>Send</button>
+        </form>
+
+        {% if response %}
+            <hr>
+            <p style="color: lightgreen">{{ response }}</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
